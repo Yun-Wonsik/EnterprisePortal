@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Solutions | ERP, MES, WMS</title>
+<meta name="description" content="SMT 라인과 장비 조립 공장을 위한 ERP, MES, WMS. 3D로 구현한 공장을 둘러보고, 제품 화면을 직접 조작해 보실 수 있습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c5f46'/%3E%3Cpath d='M8 9h16M8 16h11M8 23h16' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=77">
+<link rel="stylesheet" href="css/app.css?v=77">
+</head>
+<a class="skip" href="#screens">제품 체험으로 건너뛰기</a>
+<header class="top">
+  <a class="brand" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 9h16M8 16h11M8 23h16"/></svg>Enterprise Solutions</a>
+  <nav aria-label="주요 메뉴"><a href="#tour">라인형 공장</a><a href="#day">현장의 하루</a><a href="#shop">공정형 공장</a><a href="#mrp">MRP</a><a href="#screens">제품 체험</a><a href="#kinds">제품 비교</a><a href="#functions">업무 범위</a><a href="#process">도입 절차</a></nav>
+  <a class="cta" href="#screens" data-cta>지금 체험하기</a>
+</header>
+
+<main>
+<section class="tour" id="start" aria-label="라인형 MES 3D 공장">
+  <div class="stage">
+    <canvas role="img" aria-label="자재 창고, SMT 라인, MI와 검사 라인, 장비 조립 구역이 함께 움직이는 3D 공장"></canvas>
+    <div class="spots" aria-hidden="true"></div><div class="rail"></div><button type="button" class="play">일시 정지</button>
+  </div>
+  <div class="steps"><div class="step hero"><div>
+    <h1>현장이 멈추는 이유부터 알고 만들었습니다</h1>
+    <p>릴은 예정보다 먼저 끊기고, 라벨은 찢어지고, 창고 안쪽에서는 무선이 끊깁니다. 그 순간까지 화면에 담은 ERP, MES, WMS를 움직이는 공장에서 확인해 보세요.</p>
+    <p class="acts"><a class="btn-main" href="#tour">공장 둘러보기</a><a class="btn-line" href="#screens">제품 체험하기</a></p>
+  </div></div></div>
+</section>
+
+<section class="day" id="day"><div class="wrap">
+  <div class="lead"><h2>현장은 계획대로 흘러가지 않습니다</h2><p>주간조 하루에 어긋나기 쉬운 일곱 순간입니다. 시스템의 실력은 순조로울 때가 아니라 이때 드러납니다. 모든 장면은 바로 체험할 수 있습니다.</p></div>
+  <div class="dy"><aside><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 8v7M50 85v7M8 50h7M85 50h7"/><path id="dayHour" d="M50 52V29"/><path id="dayHand" d="M50 52V16"/></svg><output id="dayClock" aria-hidden="true">07:50</output><nav id="dayNav" aria-label="시각별 장면"></nav></aside><div id="dayList"></div></div>
+</div></section>
+
+<section class="tour shop" id="shop" aria-label="공정형 MES 3D 공장">
+  <div class="stage">
+    <canvas role="img" aria-label="장비 한 대가 키팅, 본체, 전장, 구동부, 총조립, 시험, 커버, 최종검사, 포장 공정을 지나며 완성되는 3D 공장"></canvas>
+    <div class="spots" aria-hidden="true"></div><div class="rail"></div><button type="button" class="play">일시 정지</button>
+  </div>
+  <div class="steps"><div class="step hero"><div>
+    <h2>장비 한 대에 담기는 모든 기록</h2>
+    <p>공정형 MES는 여러 공정을 거쳐 한 대를 완성하는 제조 현장을 위한 제품입니다. 키팅부터 출하까지, 제조번호 하나로 전 과정을 관리합니다.</p>
+    <p class="acts"><a class="btn-main" href="#shopTour">공정 따라가기</a><a class="btn-line" href="#screens" data-open="pop:orders">현장 화면 체험하기</a></p>
+  </div></div></div>
+</section>
+
+<section class="band pains"><div class="wrap">
+  <h2>반복되는 문제는 사람이 아니라 시스템이 막아야 합니다</h2>
+  <div class="pain-list" id="painList"></div>
+</div></section>
+
+<section class="band mrp" id="mrp"><div class="wrap">
+  <div class="lead"><h2>수주를 받는 순간, 사야 할 자재와 날짜가 나옵니다</h2><p>자재소요계획(MRP)이 BOM을 펼쳐 필요한 수량을 구하고, 재고와 입고 예정을 뺀 부족분만 남깁니다. 조달 기간까지 거슬러 계산해 언제까지 발주해야 하는지 알려 줍니다.</p></div>
+  <div class="mr-top"><div class="mr-n"><span>자동 분석기 AX-300</span><div><button type="button" data-step="-1" aria-label="한 대 줄이기">−</button><output id="mrpN">4</output><button type="button" data-step="1" aria-label="한 대 늘리기">＋</button><em>대</em></div></div>
+    <div class="mr-d"><span>출하까지</span><div><button type="button" data-mrpd="30">30일</button><button type="button" data-mrpd="45">45일</button><button type="button" data-mrpd="60">60일</button></div></div><p id="mrpSum" aria-live="polite"></p></div>
+  <ol class="mr-flow" id="mrpFlow"></ol>
+  <div class="mr-main"><div class="mr-list" id="mrpList"></div><aside><div id="mrpEq"></div><button type="button" class="act" data-open="office:mrp" data-goal="pr">구매요청까지 해 보기</button></aside></div>
+</div></section>
+
+<section class="band screens" id="screens"><div class="wrap">
+  <div class="lead"><h2>도입하기 전에 먼저 써 보세요</h2><p>사무실, 생산 현장, 창고에서 쓰는 다섯 가지 프로그램을 준비했습니다. 모든 화면이 같은 자료를 공유하므로, 한 곳에서 처리한 내용이 다른 화면에 즉시 반영됩니다.</p></div>
+  <div class="demo-tabs" role="tablist" aria-label="체험할 프로그램" id="tabs"></div>
+  <div class="autobar" id="auto"></div>
+  <ol class="tries" id="tries" aria-label="따라 해 보기"></ol>
+  <div id="app" role="tabpanel" aria-labelledby="tab0"></div>
+</div></section>
+
+<section class="band kinds" id="kinds"><div class="wrap">
+  <div class="lead"><h2>만드는 방식이 다르면 MES도 달라야 합니다</h2></div>
+  <div class="versus">
+    <div class="side"><div class="eye3" data-live="line"></div>
+      <h3>라인형 MES</h3><p>연속으로 흐르는 설비 라인을 위한 생산관리</p>
+      <dl><div><dt>적용 현장</dt><dd>SMT, 자동 삽입, MI 라인</dd></div><div><dt>관리 기준</dt><dd>작업지시와 LOT 수량</dd></div><div><dt>자재 관리</dt><dd>피더 자리와 릴 대조, 소진 전 교체 안내</dd></div><div><dt>핵심 지표</dt><dd>비가동 시간, 불량률, 오삽 방지</dd></div></dl><button type="button" data-open="line:mat">라인 POP 체험하기</button></div>
+    <div class="side nv"><div class="eye3" data-live="cell"></div>
+      <h3>공정형 MES</h3><p>숙련된 작업자가 단계별로 완성하는 조립 생산관리</p>
+      <dl><div><dt>적용 현장</dt><dd>장비 조립, 다품종 소량 생산</dd></div><div><dt>관리 기준</dt><dd>제품별 제조번호</dd></div><div><dt>자재 관리</dt><dd>작업지시별 키팅, 공정별 투입 확인</dd></div><div><dt>핵심 지표</dt><dd>공정검사, 재작업, 성적서 승인</dd></div></dl><button type="button" data-open="pop:orders">공정 POP 체험하기</button></div>
+  </div>
+</div></section>
+
+<section class="band functions" id="functions"><div class="wrap">
+  <div class="lead"><h2>수주에서 출하까지, 하나의 데이터로 이어집니다</h2><p>앞 부서가 처리한 내용이 다음 부서의 일감이 됩니다. 부서를 눌러 주문 한 건이 지나가는 길을 따라가 보세요.</p></div>
+  <div class="map8" id="map8"></div>
+</div></section>
+
+<section class="band process" id="process"><div class="wrap">
+  <div class="lead"><h2>작게 검증하고, 확실하게 넓혀 갑니다</h2></div>
+  <ol id="stepsList"></ol>
+  <div class="asks"><div><h3>첫 방문에서 먼저 여쭤보는 것</h3><p>기능 목록보다 이 답이 설계를 더 많이 바꿉니다.</p></div><dl id="askList"></dl></div>
+</div></section>
+
+<section class="band maker" id="maker"><div class="wrap">
+  <div><h2>기획부터 현장 안착까지, 한 사람이 책임집니다</h2><p>라인형 MES와 공정형 MES를 기획부터 설계, 개발, 현장 적용까지 한 사람이 책임지고 완성했습니다. 현장의 요구를 직접 듣고 화면으로 옮기기 때문에 전달 과정에서 빠지거나 달라지는 내용이 없고, 도입 후 개선도 같은 개발자가 이어서 맡습니다.</p><p class="acts"><a class="btn-main" id="mail" hidden>도입 문의</a><a class="btn-main" id="tel" hidden></a><a class="btn-line" href="#screens">제품 다시 체험하기</a></p></div>
+  <dl><div><dt>업무 시스템</dt><dd>C#, .NET, WinForms, DevExpress</dd></div><div><dt>현장과 웹</dt><dd>Blazor, 태블릿 POP, 바코드와 라벨</dd></div><div><dt>데이터</dt><dd>SQL Server 설계, 기존 시스템 데이터 이관</dd></div><div><dt>업무 범위</dt><dd>영업, 생산, 구매, 재고, 품질, 출하</dd></div></dl>
+</div></section>
+</main>
+
+<footer><div class="wrap"><b>Enterprise Solutions</b><p>이 페이지에 표시된 업체, 품목, 번호, 수량은 모두 시연을 위해 만든 예시입니다.</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="js/sim.js?v=77"></script>
+<script src="js/post.js?v=77"></script>
+<script src="js/kit.js?v=77"></script>
+<script src="js/world.js?v=77"></script>
+<script src="js/shopworld.js?v=77"></script>
+<script src="js/tour.js?v=77"></script>
+<script src="js/app/ui.js?v=77"></script>
+<script src="js/app/db.js?v=77"></script>
+<script src="js/app/sound.js?v=77"></script>
+<script src="js/app/office.js?v=77"></script>
+<script src="js/app/insp.js?v=77"></script>
+<script src="js/app/pop.js?v=77"></script>
+<script src="js/app/line.js?v=77"></script>
+<script src="js/app/pda.js?v=77"></script>
+<script src="js/app/board.js?v=77"></script>
+<script src="js/app/shell.js?v=77"></script>
+<script src="js/app/show.js?v=77"></script>
+<script src="js/mrp.js?v=77"></script>
+<script src="js/day.js?v=77"></script>
+<script src="js/story.js?v=77"></script>
+<script src="js/live.js?v=77"></script>
+<script src="js/site.js?v=77"></script>
+<script>
+/* 파일만 따로 열었거나 스크립트를 받지 못했을 때, 빈 상자 대신 이유와 여는 방법을 보여 준다 */
+addEventListener('load', function () {
+  if (typeof Demo !== 'undefined') return;
+  var local = !/^http/.test(location.protocol), b = document.getElementById('app');
+  b.innerHTML = '<div style="background:#fff;border-radius:12px;padding:36px;font-size:18px;line-height:1.7"><b style="font-size:24px">체험 화면을 불러오지 못했습니다</b><p style="margin:10px 0 20px">' + (local ? '이 파일만 따로 열려 프로그램 파일을 읽지 못했습니다. 아래 주소로 열면 정상으로 나옵니다.' : '연결이 잠시 끊겼을 수 있습니다. 새로고침해 주세요.') + '</p><a class="btn-main" href="' + (local ? 'http://127.0.0.1:5180/#screens' : location.pathname + '#screens') + '"' + (local ? ' target="_blank" rel="noopener"' : ' onclick="setTimeout(function(){location.reload()})"') + '>' + (local ? '정상 주소로 열기' : '새로고침') + '</a></div>';
+  var a = document.getElementById('auto'); if (a) a.style.display = 'none';
+});
+</script>
+</body>
+</html>
