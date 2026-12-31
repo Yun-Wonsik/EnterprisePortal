@@ -31,22 +31,22 @@ const DB = (() => {
   const stock = code => lots.filter(l => l.item === code && !l.hold).reduce((a, l) => a + l.qty, 0), fifo = code => lots.filter(l => l.item === code && l.qty > 0 && !l.hold).sort((a, b) => b.age - a.age);
 
   /* 작업지시. ops[공정] = {st: wait|run|pause|done, good, bad, used:[{item, bc, qty}], qc:[{n,u,lo,hi,v,ok}], who} */
-  let snSeq = 117; const SN = () => `SN-26-${pad(++snSeq, 4)}`, OLD = {}; Object.keys(ITEM).forEach((c, i) => { OLD[c] = `L-0${40100 + i * 7}`; });
+  let snSeq = 117; const SN = () => `SN-${UI.YY}-${pad(++snSeq, 4)}`, OLD = {}; Object.keys(ITEM).forEach((c, i) => { OLD[c] = `L-0${40100 + i * 7}`; });
   const WHO = ['김현수', '이정민', '박서준', '최은영', '정민재', '한지우'], qcOf = (op, fill) => (QC[op] || []).map(([n, u, lo, hi], i) => ({ n, u, lo, hi, v: !fill ? '' : hi === undefined ? '' : op === 40 ? '12.1' : ['0.018', '0.021', '0.2'][i], ok: fill ? 1 : 0 }));
   function order(no, item, qty, { state = '지시확정', done = 0, run = 0, plan = '', from = 0, to = 5, kit = '완료', cust = '' } = {}) {
     const w = { no, item, qty, state, plan, from: day(from), to: day(to), cust, sns: state === '생성' ? [] : Array.from({ length: qty }, SN), ops: {}, kit: { no: no.replace('WO', 'KT'), st: kit, rows: [] }, issued: [] };
     ROUTE.forEach(([op], i) => { const fin = op <= done; w.ops[op] = { st: fin ? 'done' : op === run ? 'run' : 'wait', good: fin ? qty : 0, bad: 0, used: fin ? BOM[item][op].map(([c, q]) => ({ item: c, bc: OLD[c], qty: q * qty })) : [], qc: qcOf(op, fin), who: fin || op === run ? WHO[i] : '', plan: kit === '완료' ? WHO[i] : '', at: fin ? day(from - 6 + i) : null, sec: 0, res: [] }; });
     if (kit === '완료') flat(item).filter(x => x[2] > done).forEach(([c, q, op]) => w.issued.push({ item: c, bc: OLD[c], qty: q * qty, left: q * qty, op })); return w;
   }
-  const plans = [{ no: 'PP-2612-09', item: 'AX-300', qty: 4, out: 2, due: day(26), so: 'SO-1204', cust: '고객사 A' }, { no: 'PP-2612-11', item: 'AX-200', qty: 3, out: 0, due: day(33), so: 'SO-1207', cust: '고객사 B' }, { no: 'PP-2612-12', item: 'AX-300', qty: 5, out: 0, due: day(41), so: 'SO-1211', cust: '고객사 C' }];
-  const find = no => wos.find(w => w.no === no), wos = [order('WO-3088', 'AX-300', 1, { state: '완료', done: 60, plan: 'PP-2612-02', from: -9, to: -3, cust: '고객사 D' }), order('WO-3090', 'AX-200', 2, { state: '완료', done: 60, plan: 'PP-2612-04', from: -7, to: -1, cust: '고객사 B' }),
-    order('WO-3092', 'AX-300', 1, { state: '진행', done: 50, plan: 'PP-2612-05', from: -5, to: 1, cust: '고객사 A' }), order('WO-3095', 'AX-300', 2, { state: '진행', done: 30, plan: 'PP-2612-07', from: -3, to: 4, cust: '고객사 C' }), order('WO-3097', 'AX-200', 1, { state: '진행', done: 10, run: 20, plan: 'PP-2612-08', from: -1, to: 7, cust: '고객사 E' })];
+  const plans = [{ no: `PP-${UI.YM}-09`, item: 'AX-300', qty: 4, out: 2, due: day(26), so: 'SO-1204', cust: '고객사 A' }, { no: `PP-${UI.YM}-11`, item: 'AX-200', qty: 3, out: 0, due: day(33), so: 'SO-1207', cust: '고객사 B' }, { no: `PP-${UI.YM}-12`, item: 'AX-300', qty: 5, out: 0, due: day(41), so: 'SO-1211', cust: '고객사 C' }];
+  const find = no => wos.find(w => w.no === no), wos = [order('WO-3088', 'AX-300', 1, { state: '완료', done: 60, plan: `PP-${UI.YM}-02`, from: -9, to: -3, cust: '고객사 D' }), order('WO-3090', 'AX-200', 2, { state: '완료', done: 60, plan: `PP-${UI.YM}-04`, from: -7, to: -1, cust: '고객사 B' }),
+    order('WO-3092', 'AX-300', 1, { state: '진행', done: 50, plan: `PP-${UI.YM}-05`, from: -5, to: 1, cust: '고객사 A' }), order('WO-3095', 'AX-300', 2, { state: '진행', done: 30, plan: `PP-${UI.YM}-07`, from: -3, to: 4, cust: '고객사 C' }), order('WO-3097', 'AX-200', 1, { state: '진행', done: 10, run: 20, plan: `PP-${UI.YM}-08`, from: -1, to: 7, cust: '고객사 E' })];
   let woSeq = 3101;
   function kitting(w) { // 먼저 들어온 바코드부터 배정
     w.kit.st = '대기'; w.kit.rows = flat(w.item).map(([c, q, op]) => ({ item: c, need: q * w.qty, got: 0, op }));
   }
   function release(w) { w.state = '지시확정'; w.sns = Array.from({ length: w.qty }, SN); kitting(w); }
-  { const w = order(`WO-${woSeq++}`, 'AX-300', 2, { state: '생성', plan: 'PP-2612-09', from: 1, to: 10, kit: '없음', cust: '고객사 A' }); release(w); wos.push(w); }
+  { const w = order(`WO-${woSeq++}`, 'AX-300', 2, { state: '생성', plan: `PP-${UI.YM}-09`, from: 1, to: 10, kit: '없음', cust: '고객사 A' }); release(w); wos.push(w); }
   function create(p, qty) { const w = order(`WO-${woSeq++}`, p.item, qty, { state: '생성', plan: p.no, from: 2, to: 12, kit: '없음', cust: p.cust }); wos.push(w); p.out += qty; return w; }
 
   /* 작업자 배정. 숙련: A 단독 작업, B 작업 가능, 없음 배정 불가 */
@@ -63,7 +63,7 @@ const DB = (() => {
     pack: [['완충과 고정', [['움직이는 부품 고정'], ['완충재 위치'], ['방습제 투입']]], ['박스', [['총중량', 'kg', 80, 130, '104.6'], ['밴딩과 봉인'], ['취급 주의 표시']]], ['라벨', [['제조번호 바코드 읽힘'], ['고객과 배송지 일치']]]]
   };
   const sheet = f => FORM[f].map(([n, l]) => ({ n, rows: l.map(([t, u, lo, hi, ex]) => ({ n: t, u, lo, hi, ex, v: '', ok: 0 })) })), insp = { iqc: [], oqc: [], pack: [] }, iseq = { iqc: 40, oqc: 17, pack: 14 }, HEAD = { iqc: 'IQ', oqc: 'OQ', pack: 'PK' };
-  function inspect(type, d, form = type) { const r = { type, no: `${HEAD[type]}-2612-${pad(++iseq[type], 3)}`, round: 1, st: '작성중', by: '홍길동', why: '', sect: sheet(form), ...d }; insp[type].unshift(r); return r; }
+  function inspect(type, d, form = type) { const r = { type, no: `${HEAD[type]}-${UI.YM}-${pad(++iseq[type], 3)}`, round: 1, st: '작성중', by: '홍길동', why: '', sect: sheet(form), ...d }; insp[type].unshift(r); return r; }
   const ELEC = ['CT-0450', 'PS-2400', 'SM-0400', 'VT-0320', 'MN-0150'], arrive = (lot, po) => { lot.hold = 1; return inspect('iqc', { sn: lot.bc, item: lot.item, qty: lot.qty, lot, from: po }, ELEC.includes(lot.item) ? 'iqcE' : 'iqcM'); };
   function pqc() { return wos.flatMap(w => [40, 50].map(op => { const o = w.ops[op], at = openOp(w); if (w.state === '생성' || (o.st !== 'done' && at !== op)) return null; const bad = o.qc.some(q => q.ok === -1); return { type: 'pqc', no: `PQ-${w.no.slice(3)}-${op}`, sn: w.sns[0], more: w.qty - 1, item: w.item, w, op, o, round: 1 + (o.again || 0), by: o.who || o.plan || '-', why: '', st: o.st === 'done' ? '승인' : bad ? '불합격' : o.qc.every(q => q.ok === 1) ? '합격' : o.st === 'wait' ? '작업 전' : '작성중', sect: [{ n: ROUTE.find(r => r[0] === op)[1], rows: o.qc }] }; })).filter(Boolean).sort((a, b) => (a.st === '승인') - (b.st === '승인')); }
   const inspOf = t => t === 'fqc' ? reports : t === 'pqc' ? pqc() : insp[t];
@@ -72,7 +72,7 @@ const DB = (() => {
   const SECT = [['외관 검사', [['커버 조립 상태'], ['표면 흠집'], ['명판과 라벨']]], ['기능 검사', [['전원 투입'], ['화면 표시와 터치'], ['비상정지']]], ['전기 안전', [['접지 저항', 'Ω', 0, .1, '0.04'], ['절연 저항', 'MΩ', 100, 999, '210'], ['누설 전류', 'mA', 0, .5, '0.12']]], ['성능 시험', [['반복 정밀도', 'mm', 0, .03, '0.018'], ['위치 정밀도', 'mm', 0, .05, '0.021'], ['온도 안정도', '℃', -.5, .5, '0.2']]]];
   let fiSeq = 28; const reports = [];
   function report(w, sn, { st = '작성중', full = false, blank = 0, round = 1, base } = {}) {
-    const seen = w.ops[50].qc.filter(q => q.hi !== undefined).map(q => q.v); let k = 0; const r = { no: base ? base.no : `FI-2612-${pad(++fiSeq, 3)}`, sn, wo: w.no, item: w.item, round, st, by: '최은영', at: new Date(), why: '', sect: SECT.map(([n, l]) => ({ n, rows: l.map(([t, u, lo, hi, v]) => { k++; const have = full || blank && k <= 12 - blank; return { n: t, u, lo, hi, v: k > 9 ? seen[k - 10] || v : v && (full || have) ? v : "", ok: full || (v && k > 9) || have ? 1 : 0, auto: v && k > 9 }; }) })) };
+    const seen = w.ops[50].qc.filter(q => q.hi !== undefined).map(q => q.v); let k = 0; const r = { no: base ? base.no : `FI-${UI.YM}-${pad(++fiSeq, 3)}`, sn, wo: w.no, item: w.item, round, st, by: '최은영', at: new Date(), why: '', sect: SECT.map(([n, l]) => ({ n, rows: l.map(([t, u, lo, hi, v]) => { k++; const have = full || blank && k <= 12 - blank; return { n: t, u, lo, hi, v: k > 9 ? seen[k - 10] || v : v && (full || have) ? v : "", ok: full || (v && k > 9) || have ? 1 : 0, auto: v && k > 9 }; }) })) };
     reports.unshift(r); return r;
   }
   report(wos[0], wos[0].sns[0], { st: '승인', full: true }); report(wos[1], wos[1].sns[0], { st: '승인요청', full: true }); report(wos[1], wos[1].sns[1], { blank: 5 });

@@ -42,15 +42,17 @@ const Show = (() => {
   const bar = document.getElementById('auto'), wait = ms => new Promise(r => setTimeout(r, ms));
   function face(i) { const s = PLAY[i]; bar.classList.toggle('on', auto); bar.innerHTML = auto ? `<ol>${PLAY.map((p, n) => `<li class="${n < i ? 'ok' : n === i ? 'on' : ''}"><span>${p[0]}</span></li>`).join('')}</ol><p aria-live="polite">${s[1]}</p><button type="button" class="act" data-auto>직접 해 보기</button>` : `<p>작업자 배정부터 자재 출고, 생산, 성적서 승인까지 실제 화면으로 이어서 보여 드립니다.</p><button type="button" class="act" data-auto>자동 시연 보기</button>`; }
   function stop() { if (!auto) return; auto = false; run++; cur.hidden = true; face(0); ring(); }
+  // 버튼을 찾아 움직이되 프로그램 창이 화면 밖으로 밀려나지 않게 한다
+  function keep(d) { const a = box.getBoundingClientRect(), up = a.top - 200, down = a.bottom - innerHeight + 24; return up >= down ? up : Math.max(up, Math.min(down, d)); }
   async function play() {
     const me = ++run, on = () => auto && me === run; auto = true; goal = ''; document.getElementById('auto').scrollIntoView({ block: 'start' }); 
     for (let i = 0; i < PLAY.length && on(); i++) {
-      const [, , to, acts, need] = PLAY[i]; face(i); if (need && !need()) continue; Demo.app.modal = null; Demo.open(to); await wait(900);
+      const [, , to, acts, need] = PLAY[i]; face(i); if (need && !need()) continue; Demo.app.modal = null; Demo.open(to); await wait(60); { const d = keep(0); if (d) scrollBy({ top: d }); } await wait(840);
       for (const a of acts) {
         if (!on()) return; if (typeof a === 'number') { await wait(a); continue; } if (typeof a === 'function') { a(); await wait(500); continue; }
         let e = null; for (let t = 0; t < 40 && on() && !(e = q(a)); t++) await wait(200); if (!e || !on()) break;
         nudge(e); const r = () => { const n = q(a); return n && n.getBoundingClientRect(); }; let b = r(); if (cur.hidden) { cur.style.transform = `translate(${innerWidth / 2}px,${innerHeight / 2}px)`; cur.hidden = false; await wait(40); }
-        if (b.top < 200 || b.bottom > innerHeight - 10) { scrollBy({ top: b.top - innerHeight / 2 }); await wait(calm.matches ? 60 : 600); b = r(); if (!b) break; }
+        if (b.top < 200 || b.bottom > innerHeight - 10) { scrollBy({ top: keep(b.top - innerHeight / 2) }); await wait(calm.matches ? 60 : 600); b = r(); if (!b) break; }
         cur.style.transform = `translate(${b.left + Math.min(b.width * .6, 160)}px,${b.top + b.height * .6}px)`; await wait(calm.matches ? 200 : 850); if (!on()) return; cur.classList.add('tap'); await wait(170); cur.classList.remove('tap'); e = q(a); if (e) e.click(); await wait(750);
       }
     }

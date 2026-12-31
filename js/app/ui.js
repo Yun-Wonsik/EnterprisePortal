@@ -6,6 +6,7 @@ const UI = (() => {
   const day = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
   const wd = d => '일월화수목금토'[d.getDay()], md = d => `${two(d.getMonth() + 1)}-${two(d.getDate())}`, ymd = d => `${d.getFullYear()}-${md(d)}`, long = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${wd(d)})`;
   const hm = (d = new Date()) => `${two(d.getHours())}:${two(d.getMinutes())}`, hms = s => `${two(s / 3600 | 0)}:${two((s / 60 | 0) % 60)}:${two(s % 60 | 0)}`;
+  const YY = String(day(0).getFullYear()).slice(2), YM = YY + two(day(0).getMonth() + 1); // 문서 번호에 쓰는 올해와 이번 달
   const work = (n, from = day(0)) => { const d = new Date(from); while (d.getDay() % 6 === 0) d.setDate(d.getDate() + 1); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return d; }; // 주말을 뺀 n일 뒤
   const diff = d => Math.round((d - day(0)) / 864e5);
   // 받침에 맞는 조사. 숫자와 영문은 읽는 소리로 판단한다
@@ -29,5 +30,5 @@ const UI = (() => {
   /* Code 39: 스캐너로 실제로 읽히는 바코드 */
   const C39 = { 0: "000110100", 1: "100100001", 2: "001100001", 3: "101100000", 4: "000110001", 5: "100110000", 6: "001110000", 7: "000100101", 8: "100100100", 9: "001100100", A: "100001001", B: "001001001", C: "101001000", D: "000011001", E: "100011000", F: "001011000", G: "000001101", H: "100001100", I: "001001100", J: "000011100", K: "100000011", L: "001000011", M: "101000010", N: "000010011", O: "100010010", P: "001010010", Q: "000000111", R: "100000110", S: "001000110", T: "000010110", U: "110000001", V: "011000001", W: "111000000", X: "010010001", Y: "110010000", Z: "011010000", "-": "010000101", "*": "010010100" };
   const code39 = t => { let x = 10, d = ""; for (const c of `*${t}*`) { [...C39[c]].forEach((b, i) => { const w = b === "1" ? 5 : 2; if (i % 2 === 0) d += `M${x} 0h${w}v40h-${w}z`; x += w; }); x += 2; } return `<svg class="code39" viewBox="0 0 ${x + 8} 40" preserveAspectRatio="none" role="img" aria-label="바코드 ${t}"><path d="${d}"/></svg>`; };
-  return { code39, num, two, pad, day, wd, md, ymd, long, hm, hms, work, diff, josa, esc, icon, chip, btn, grid, bar, seg, field };
+  return { code39, num, two, pad, day, YY, YM, wd, md, ymd, long, hm, hms, work, diff, josa, esc, icon, chip, btn, grid, bar, seg, field };
 })();
