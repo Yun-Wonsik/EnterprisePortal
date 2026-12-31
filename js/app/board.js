@@ -1,4 +1,4 @@
-/* 창고 앞 큰 모니터: KittingList를 스캔하면 위치와 순서를 띄우고 렉의 위치등을 켠다 */
+/* 창고 앞 큰 모니터: 키팅 리스트를 스캔하면 위치와 순서를 띄우고 랙의 위치등을 켠다 */
 'use strict';
 
 const Board = app => {
@@ -6,12 +6,12 @@ const Board = app => {
   const wo = () => { const w = DB.lit.no && DB.find(DB.lit.no); return w && w.kit.st === '대기' ? w : null; }, waits = () => DB.wos.filter(w => w.kit.st === '대기');
   const slip = w => `<button type="button" class="slip" data-a="sheet" data-v="${w.kit.no}"><small>${DB.ITEM[w.item].n} ${w.qty}대, ${w.kit.rows.length}품목</small>${code39(w.kit.no)}<b>${w.kit.no}</b></button>`;
   const scan = `<div class="scan">${'%'}</div>`, eye = '<div class="bd-eye" data-live="wh"><span>창고 위치등</span></div>';
-  function rack(k, L, now) { // 렉을 앞에서 본 모습. 불이 켜진 칸을 누르면 담는다
-    return `<div class="bd-rack"><h5>${k} 렉 정면 <small>불이 켜진 칸을 누르면 담습니다</small></h5><div class="cells">${[4, 3, 2, 1].map(l => `<i>${l}단</i>` + [1, 2, 3, 4].map(c => { const loc = `${k}-${l}-${c}`, s = L.filter(x => x.loc === loc), have = DB.lots.some(x => x.loc === loc && x.qty > 0); return `<button type="button" data-a="cell" data-v="${loc}" class="${s.length ? 'lit' : ''} ${loc === now ? 'now' : ''}" aria-label="${loc}${s.length ? ', 불 켜짐' : ''}"><u></u>${s.length ? `<b>${num(s.reduce((a, x) => a + x.qty, 0))}</b><small>${DB.ITEM[s[0].item].n}</small>` : have ? '<em></em>' : ''}</button>`; }).join('')).join('')}<i></i>${[1, 2, 3, 4].map(c => `<i>${c}열</i>`).join('')}</div></div>`;
+  function rack(k, L, now) { // 랙을 앞에서 본 모습. 불이 켜진 칸을 누르면 담는다
+    return `<div class="bd-rack"><h5>${k} 랙 정면 <small>불이 켜진 칸을 누르면 담습니다</small></h5><div class="cells">${[4, 3, 2, 1].map(l => `<i>${l}단</i>` + [1, 2, 3, 4].map(c => { const loc = `${k}-${l}-${c}`, s = L.filter(x => x.loc === loc), have = DB.lots.some(x => x.loc === loc && x.qty > 0); return `<button type="button" data-a="cell" data-v="${loc}" class="${s.length ? 'lit' : ''} ${loc === now ? 'now' : ''}" aria-label="${loc}${s.length ? ', 불 켜짐' : ''}"><u></u>${s.length ? `<b>${num(s.reduce((a, x) => a + x.qty, 0))}</b><small>${DB.ITEM[s[0].item].n}</small>` : have ? '<em></em>' : ''}</button>`; }).join('')).join('')}<i></i>${[1, 2, 3, 4].map(c => `<i>${c}열</i>`).join('')}</div></div>`;
   }
   function html() {
-    const w = wo(), box = scan.replace('%', field('code', B.code, '작업지시 또는 KittingList 바코드', 'data-enter="scan"') + btn('scan', '스캔', { k: 'b main', i: 'scan' }));
-    if (!w) return `<div class="bd-idle"><section><h4>KittingList를 스캔하세요</h4><p>자재 위치와 이동 순서가 이 화면에 나오고, 창고에서는 해당하는 칸에 불이 켜집니다.</p>${box}<div class="bd-slips">${waits().map(slip).join('') || '<p class="none">출고할 키팅이 없습니다. 사무실에서 작업지시를 확정하면 여기에 나타납니다.</p>'}</div></section>${eye}</div>`;
+    const w = wo(), box = scan.replace('%', field('code', B.code, '작업지시 또는 키팅 리스트 바코드', 'data-enter="scan"') + btn('scan', '스캔', { k: 'b main', i: 'scan' }));
+    if (!w) return `<div class="bd-idle"><section><h4>키팅 리스트를 스캔하세요</h4><p>자재 위치와 이동 순서가 이 화면에 나오고, 창고에서는 해당하는 칸에 불이 켜집니다.</p>${box}<div class="bd-slips">${waits().map(slip).join('') || '<p class="none">출고할 키팅이 없습니다. 사무실에서 작업지시를 확정하면 여기에 나타납니다.</p>'}</div></section>${eye}</div>`;
     const L = DB.route(w), s = L[0], all = w.kit.rows.length, done = w.kit.rows.filter(r => r.got >= r.need).length, it = s && DB.ITEM[s.item], now = s ? s.loc.slice(0, 5) : '';
     const head = `<header class="bd-head"><div><b>${w.kit.no}</b><span>${w.no}, ${DB.ITEM[w.item].n} ${w.qty}대</span></div><div class="bd-prog"><span>담은 품목 <b>${done} / ${all}</b></span>${bar(done / all * 100)}</div><div class="tools">${s ? btn('auto', B.auto ? '멈추기' : '이어서 담아 보기', { k: 'b' }) : ''}${btn('other', '다른 키팅', { k: 'b' })}</div></header>`;
     if (!s) return head + `<div class="bd-end">${icon('check')}<h4>${L.lack.length ? '남은 품목의 재고가 부족합니다' : '모두 담았습니다. 위치등을 껐습니다'}</h4><p>${L.lack.length ? L.lack.map(x => `${DB.ITEM[x[0]].n} ${x[1]}개`).join(', ') : '현장 인수자가 PDA에서 확인하면 출고가 끝납니다.'}</p>${L.lack.length ? btn('jump', 'PDA에서 입고 처리', { v: 'pda:recv', k: 'b main big' }) : btn('jump', 'PDA에서 인수 확인', { v: 'pda:hand', k: 'b main big' })}</div>`;

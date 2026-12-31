@@ -158,3 +158,11 @@
 @container (max-width:560px){.fa .item{grid-template-columns:1fr}}
 @container (max-width:560px){.hand .item{grid-template-columns:minmax(0,1fr) auto}.hand .item>*{grid-column:auto!important;width:auto}.hand .item .b{padding:0 14px}}
 .h-menu button:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center}
+
+/* 품질관리 */
+.stats button span small{display:block;font-size:13px;font-weight:500;color:var(--mut)}.o-q{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.o-q.even{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.gridbox.long{max-height:440px}.gridbox.mid2{max-height:214px}.o-q .paper{padding:20px;box-shadow:none}.o-q .paper :is(td,th){min-width:46px;padding:4px 7px}
+.hbars.wide>div{grid-template-columns:8.5em 1fr 2em}.hbars.wide span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.win .q-tip{margin:16px 0 0}.cut{display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.q-step{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 8px}.q-step li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:9px 12px;border-radius:7px;background:#eef2f7;color:var(--mut)}.q-step i{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:#fff;font-style:normal;font-size:13px;font-weight:700}.q-step .ic{width:14px}.q-step small{font-size:13px}.q-step .ok{background:#d8f1e2;color:#0f6236}.q-step .on{background:var(--bl);color:#fff}.q-step .on i{color:#174c9e}
+.q-dl{display:grid;align-content:start}.q-dl>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #e8edf4;align-items:center}.q-dl dt{color:var(--mut);font-size:13px}.q-dl dd{font-weight:600}.q-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;border-radius:7px;background:#f2f5fa}.q-next p{flex:1;min-width:14em;font-weight:600}.q-next .b{min-height:40px}.paper .q-doc td{text-align:left}.paper .q-doc th{width:8em}
+@container (max-width:900px){.o-q,.o-q.even{grid-template-columns:minmax(0,1fr)}.q-step{grid-template-columns:repeat(3,1fr)}}
+@container (max-width:560px){.q-step{grid-template-columns:1fr 1fr}.q-dl>div{grid-template-columns:6.5em minmax(0,1fr)}}

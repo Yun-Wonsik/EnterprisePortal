@@ -1,7 +1,7 @@
 /* 검사 5종: 수입, 공정, 최종, 출하, 포장. 작성, 승인요청, 승인이나 반려까지 같은 화면에서 처리한다 */
 'use strict';
 
-const Insp = (app, P, job) => {
+const Insp = (app, P, job, sys = '공정 POP') => {
   const { num, md, esc, icon, chip, btn, field, josa, code39 } = UI, I = DB.ITEM, KIND = { iqc: ['수입검사', '자재가 들어왔을 때', '입고 라벨'], pqc: ['공정검사', '조립하는 동안', '작업지시'], fqc: ['최종검사', '완제품이 됐을 때', '제조번호'], oqc: ['출하검사', '출하하기 전', '제조번호'], pack: ['포장검사', '포장을 마쳤을 때', '제조번호'] };
   const CH = { 작성중: 'warn', '2차 확인': 'warn', 승인요청: 'info', 승인: 'good', 반려: 'bad', 불합격: 'bad', 합격: 'good' }, open = r => !['승인', '반려'].includes(r.st), rows = r => r.sect.flatMap(s => s.rows), K = r => r.st === '2차 확인' ? 'ok2' : 'ok', left = r => rows(r).filter(x => !x[K(r)]).length, bad = r => rows(r).some(x => x[K(r)] === -1), lock = r => !['작성중', '2차 확인'].includes(r.st);
   const std = x => x.hi === undefined ? '육안과 동작 확인' : `기준 ${x.lo} ~ ${x.hi} ${x.u}`;
@@ -27,11 +27,11 @@ const Insp = (app, P, job) => {
     isec(v) { P.is = +v; }, ij(v) { const [i, k] = v.split(','); row(i)[K(P.ir)] = +k; }, ifill() { const r = P.ir, k = K(r); rows(r).forEach(x => { if (x[k]) return; if (x.hi !== undefined && k === 'ok') x.v = x.v || x.ex || String(+((x.lo + x.hi) / 2).toFixed(3)); x[k] = 1; }); say('남은 항목을 예시 값으로 채웠습니다. 기준을 벗어난 값으로 바꿔 보세요.', 'good'); },
     need() { const r = P.ir, i = r.sect.findIndex(s => s.rows.some(x => !x[K(r)])); if (i < 0) return false; const x = r.sect[i].rows.find(q => !q[K(r)]); P.is = i; say(`${r.sect[i].n}의 ${x.n} 항목을 판정하지 않았습니다.`, 'bad'); return true; },
     isecond() { if (ACT.need()) return; if (bad(P.ir)) return say('부적합 항목이 있어 넘길 수 없습니다.', 'bad'); P.ir.st = '2차 확인'; P.is = 0; say('출하팀 확인을 마쳤습니다. 품질팀이 같은 항목을 한 번 더 확인합니다.', 'good'); },
-    ireq() { const r = P.ir; if (ACT.need()) return; if (bad(r) && P.it !== 'iqc') return say('부적합 항목이 있습니다. 조치한 뒤 다시 확인하세요.', 'bad'); r.st = '승인요청'; DB.note('공정 POP', `${r.sn} ${KIND[P.it][0]} 승인요청`); say('승인을 요청했습니다. 여기서는 승인까지 직접 해 볼 수 있습니다.', 'good'); },
+    ireq() { const r = P.ir; if (ACT.need()) return; if (bad(r) && P.it !== 'iqc') return say('부적합 항목이 있습니다. 조치한 뒤 다시 확인하세요.', 'bad'); r.st = '승인요청'; DB.note(sys, `${r.sn} ${KIND[P.it][0]} 승인요청`); say('승인을 요청했습니다. 여기서는 승인까지 직접 해 볼 수 있습니다.', 'good'); },
     irej() { app.ask('반려 사유를 고르세요', '<p>반려하면 이 차수는 그대로 보존되고 다음 차수 성적서가 새로 만들어집니다.</p>', close + ['재측정 필요', '항목 누락'].map(t => btn('irej2', t, { v: t, k: 'b' })).join('')); },
-    irej2(v) { const r = P.ir, L = DB.inspOf(P.it), lot = r.lot; r.lot = null; const n = JSON.parse(JSON.stringify(r)); r.lot = n.lot = lot; r.st = '반려'; r.why = v; Object.assign(n, { st: '작성중', round: r.round + 1, why: v }); n.sect.forEach(s => s.rows.forEach(x => { x.ok2 = 0; if (x.hi !== undefined) { x.v = ''; x.ok = 0; } })); L.splice(L.indexOf(r), 0, n); P.ir = n; P.is = 0; app.modal = null; DB.flags.add('rej'); DB.note('공정 POP', `${r.sn} ${KIND[P.it][0]} 반려, ${v}`); say(`반려했습니다. ${n.round}차 성적서를 이어서 작성하세요.`, 'warn'); },
+    irej2(v) { const r = P.ir, L = DB.inspOf(P.it), lot = r.lot; r.lot = null; const n = JSON.parse(JSON.stringify(r)); r.lot = n.lot = lot; r.st = '반려'; r.why = v; Object.assign(n, { st: '작성중', round: r.round + 1, why: v }); n.sect.forEach(s => s.rows.forEach(x => { x.ok2 = 0; if (x.hi !== undefined) { x.v = ''; x.ok = 0; } })); L.splice(L.indexOf(r), 0, n); P.ir = n; P.is = 0; app.modal = null; DB.flags.add('rej'); DB.note(sys, `${r.sn} ${KIND[P.it][0]} 반려, ${v}`); say(`반려했습니다. ${n.round}차 성적서를 이어서 작성하세요.`, 'warn'); },
     iok() {
-      const r = P.ir, b = bad(r); r.st = '승인'; DB.note('공정 POP', `${r.sn} ${KIND[P.it][0]} ${b ? '불합격' : '승인'}`); let t, f = btn('ipaper', '성적서 보기', { v: 'now', k: 'b' });
+      const r = P.ir, b = bad(r); r.st = '승인'; DB.note(sys, `${r.sn} ${KIND[P.it][0]} ${b ? '불합격' : '승인'}`); let t, f = btn('ipaper', '성적서 보기', { v: 'now', k: 'b' });
       if (P.it === 'iqc') { r.lot.hold = b ? 2 : 0; DB.flags.add('iqc'); t = b ? `<p><b>${r.sn}</b> 자재를 격리했습니다. 키팅에서 고를 수 없습니다.</p>` : `<p><b>${r.sn}</b> 보류를 풀었습니다. 위치 <b>${r.lot.loc}</b>의 자재를 이제 출고할 수 있습니다.</p>`; f += btn('insp', '확인', { v: 'iqc', k: 'b main' }); }
       if (P.it === 'fqc') { const loc = DB.toStock(r); DB.flags.add('ok'); t = `<p>${josa(r.sn, '이', '가')} 제품창고 <b>${loc}</b>에 입고됐습니다. 출하검사가 만들어졌습니다.</p>`; f += btn('insp', '출하검사 열기', { v: 'oqc', k: 'b main' }); }
       if (P.it === 'oqc') { DB.inspect('pack', { sn: r.sn, item: r.item, wo: r.wo }); DB.flags.add('oqc'); t = `<p>${r.sn} 출하검사를 마쳤습니다. 포장검사가 만들어졌습니다.</p>`; f += btn('insp', '포장검사 열기', { v: 'pack', k: 'b main' }); }
@@ -39,5 +39,5 @@ const Insp = (app, P, job) => {
       app.ask(b ? '불합격으로 승인했습니다' : '승인했습니다', t, f);
     }
   };
-  return { html: () => P.ir ? form() : list(), ACT, input(n, v) { const x = row(n.slice(1)), k = parseFloat(v); x.v = v; x.auto = false; x.ok = v.trim() === '' || isNaN(k) ? 0 : k >= x.lo && k <= x.hi ? 1 : -1; } };
+  return { paper, html: () => P.ir ? form() : list(), ACT, input(n, v) { const x = row(n.slice(1)), k = parseFloat(v); x.v = v; x.auto = false; x.ok = v.trim() === '' || isNaN(k) ? 0 : k >= x.lo && k <= x.hi ? 1 : -1; } };
 };
