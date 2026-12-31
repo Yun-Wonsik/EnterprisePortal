@@ -8,10 +8,16 @@
   if (CONTACT.email) { $('mail').href = `mailto:${CONTACT.email}`; $('mail').hidden = false; const c = document.querySelector('[data-cta]'); c.href = '#maker'; c.textContent = '도입 문의'; }
   if (CONTACT.phone) { $('tel').href = `tel:${CONTACT.phone}`; $('tel').textContent = CONTACT.phone; $('tel').hidden = false; }
 
+  /* 좁은 화면의 메뉴 */
+  const burger = $('burger'), menu = on => { document.body.classList.toggle('nav-on', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? '메뉴 닫기' : '메뉴 열기'); };
+  burger.onclick = () => menu(burger.getAttribute('aria-expanded') !== 'true');
+  document.addEventListener('click', e => { if (!e.target.closest('.burger') && (e.target.closest('#menu a') || !e.target.closest('#menu'))) menu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('nav-on')) { menu(false); burger.focus(); } });
+
   /* 라인형 공장 */
   const LINE = [
     { rail: '전체', m: [[-42, 47, 40], [3, 0, 4]], p: [-16, 41, 62], q: [4.5, 0, 3], f: 32, spots: [['자재 창고', -21, 5.6, -8], ['SMT 라인', 14, 2.8, 0], ['MI, FCT', 24, 2.6, 11.5], ['장비 조립', 10, 3, 23], ['라인 현황판', 16, 7.4, -20.7]] },
-    { id: 'tour', rail: '입고', sys: 'WMS', t: '입고와 동시에 이력이 시작됩니다', d: '입고 의뢰와 실물을 대조하고 박스마다 바코드 라벨을 발행합니다. LOT, 입고일, 유통기한이 이 순간부터 자재와 함께 움직입니다.', live: () => ['방금 발행한 라벨', `L-26${String(1200 + (S.t / 3.1 | 0)).padStart(5, '0')}`], p: [-13.5, 5.2, 23], q: [-20.4, 1, 11.2], f: 32, spots: [['입고 차량', -29, 4, 11.5], ['라벨 발행', -19, 2.4, 11.5]] },
+    { id: 'tour', rail: '입고', sys: 'WMS', t: '입고와 동시에 이력이 시작됩니다', d: '입고 의뢰와 실물을 대조하고 박스마다 바코드 라벨을 발행합니다. LOT, 입고일, 유통기한이 이 순간부터 자재와 함께 움직입니다.', live: () => ['방금 발행한 라벨', `L-${UI.YY}${String(1200 + (S.t / 3.1 | 0)).padStart(5, '0')}`], p: [-13.5, 5.2, 23], q: [-20.4, 1, 11.2], f: 32, spots: [['입고 차량', -29, 4, 11.5], ['라벨 발행', -19, 2.4, 11.5]] },
     { rail: '보관', sys: 'WMS', t: '자재를 찾아다니지 않습니다', d: '랙, 단, 열까지 정해 보관합니다. 키팅 리스트를 스캔하면 창고 앞 모니터에 이동 순서가 나오고, 담을 칸에 불이 켜집니다. 같은 품목은 먼저 입고된 바코드부터 안내합니다.', live: () => ['보관 중인 칩 릴', `${S.stock}개`], p: [-18.4, 3.4, 10.2], q: [-18.6, 2.2, -8], f: 42, spots: [["위치등", -20.4, 3.4, .6], ["안내 모니터", -15.4, 3.5, 3.9]] },
     { rail: '키팅', sys: 'WMS', t: '릴은 통째로 나가고, 남은 만큼 돌아옵니다', d: '필요한 저항이 3,000개여도 5,000개짜리 릴이 나갑니다. 불출 수량과 사용 수량을 따로 관리하고, 돌아온 릴은 잔량 그대로 다시 재고가 됩니다.', live: () => ['이번 불출', `R-${String(S.reelNo + 1).padStart(4, '0')}`], p: [3.6, 5.4, 15.6], q: [-3, .9, 6.4], f: 32, spots: [['키팅 랙', -4, 2.4, 5.2]] },
     { rail: '피더', sys: '라인형 MES', t: '오삽은 시작되기 전에 차단합니다', d: '피더 자리와 릴을 함께 스캔해 부품을 대조합니다. 릴이 떨어지기 전에 경고등과 알람으로 알리고, 창고에는 보충 불출을 자동으로 요청합니다.', live: () => S.reel <= 7 ? ['소진 알람, 새 릴 이동 중', `${S.reel}장`, 1] : ['현재 릴로 생산 가능', `${S.reel}장`], p: [8.4, 3.1, 6.6], q: [12.4, .95, .8], f: 33, spots: [['피더 자리', 11, 1.25, 1.5], ['마운터 1', 12, 2.7, 0]] },

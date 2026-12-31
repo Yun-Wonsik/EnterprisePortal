@@ -4,7 +4,7 @@
 
 /* ── 예시 자료 ── */
 {
-  const { day, pad, hm } = UI, I = DB.ITEM;
+  const { day, pad, hm } = UI, I = DB.ITEM, LM = String(day(-31).getFullYear()).slice(2) + pad(day(-31).getMonth() + 1, 2); // 지난달 문서 번호
 
   /* 불량: [불량명, 공정, 라인, 작업지시, 품목, {위치: 건수}] */
   const SMT = ['SMT 1라인', 'WO-2041', '제어보드 메인 (TOP)'], CELL = (l, w, i) => [l, w, I[i].n];
@@ -18,17 +18,17 @@
   /* 수입검사: 승인을 기다리는 건 하나, 이미 불합격으로 확정한 건 하나 */
   const used = new Set(DB.lots.map(l => l.loc)), free = [...DB.RACK[1], ...DB.RACK[2]].flatMap(r => [1, 2, 3, 4].map(c => `${r}-4-${c}`)).filter(l => !used.has(l));
   const past = (item, qty, po, hold, more) => { const lot = { bc: DB.barcode(), item, qty, loc: free.shift(), age: 1 }; DB.lots.push(lot); const r = DB.arrive(lot, po), L = DB.insp.iqc; lot.hold = hold; r.sect.forEach(s => s.rows.forEach(x => { x.ok = 1; x.v = x.ex || ''; })); L.splice(L.indexOf(r), 1); L.push(Object.assign(r, more)); return r; };
-  past('FN-120', 20, 'PO-3046', 1, { no: 'IQ-2612-040', st: '승인요청', by: '한지우' });
-  const ng = past('CV-0102', 4, 'PO-3044', 2, { no: 'IQ-2612-038', st: '승인', by: '한지우' }).sect[1].rows[1]; ng.ok = -1;
+  past('FN-120', 20, 'PO-3046', 1, { no: `IQ-${UI.YM}-040`, st: '승인요청', by: '한지우' });
+  const ng = past('CV-0102', 4, 'PO-3044', 2, { no: `IQ-${UI.YM}-038`, st: '승인', by: '한지우' }).sect[1].rows[1]; ng.ok = -1;
 
   /* 부적합 통보서: 심각도에 따라 회신 기한이 정해진다 */
   DB.SEV = { A: 5, B: 7, C: 14 }; const VENDOR = { 'CV-0102': '공급처 C', 'CV-0101': '공급처 C', 'DR-0110': '공급처 C', 'LG-0600': '공급처 A', 'BR-0725': '공급처 A', 'HN-0211': '공급처 B' }; DB.vendor = c => VENDOR[c] || '공급처 D';
-  const reply = (look, cause, stop, leak, stock) => ({ look, cause, stop, leak, stock }), notice = (n, item, o) => ({ no: `NC-2612-${pad(n, 3)}`, item, vendor: DB.vendor(item), sev: 'B', eff: 0, reply: null, ask: '', ...o });
+  const reply = (look, cause, stop, leak, stock) => ({ look, cause, stop, leak, stock }), notice = (n, item, o) => ({ no: `NC-${UI.YM}-${pad(n, 3)}`, item, vendor: DB.vendor(item), sev: 'B', eff: 0, reply: null, ask: '', ...o });
   DB.notices = [
-    notice(7, 'BR-0725', { ref: 'IQ-2612-031', lot: 'L-040951', cls: '치수', what: '길이 편차 기준 -0.5 ~ 0.5 mm, 측정 0.82 mm', qty: 40, made: day(-4), due: day(3), st: '회신 접수', reply: reply('반송품 10개를 다시 재어 7개에서 같은 편차를 확인했습니다.', '절곡 금형의 고정 핀이 닳아 위치가 밀렸습니다.', '고정 핀을 교체하고 5,000회마다 점검합니다.', '첫 제품과 마지막 제품의 길이를 재어 기록합니다.', '업체 재고 120개를 전수 선별했습니다.') }),
-    notice(6, 'HN-0211', { ref: 'IQ-2612-027', lot: 'L-040933', cls: '전기 특성', what: '커넥터 3번과 4번 단자 배선이 바뀜', qty: 6, sev: 'A', made: day(-7), due: day(-2), st: '회신 대기' }),
-    notice(5, 'DR-0110', { ref: 'IQ-2612-022', lot: 'L-040902', cls: '외관', what: '유리 모서리 이 빠짐', qty: 2, made: day(-16), due: day(-9), st: '유효성 확인', eff: 1, reply: reply('포장 상자 안에서 유리끼리 부딪힌 자국을 확인했습니다.', '칸막이 두께가 얇아 운송 중에 눌렸습니다.', '칸막이를 5 mm 완충재로 바꿨습니다.', '출하 전 모서리 네 곳을 확인합니다.', '재고 8장을 새 상자로 다시 포장했습니다.') }),
-    notice(3, 'LG-0600', { ref: 'IQ-2612-014', lot: 'L-040871', cls: '포장과 서류', what: '공급처 성적서 누락', qty: 10, sev: 'C', made: day(-27), due: day(-13), st: '완료', eff: 3, reply: reply('출하 담당자가 바뀌면서 성적서를 넣지 않았습니다.', '출하 확인표에 성적서 항목이 없었습니다.', '확인표에 성적서 첨부를 추가했습니다.', '상자를 닫기 전 두 사람이 확인합니다.', '해당 재고 없음') })];
+    notice(7, 'BR-0725', { ref: `IQ-${UI.YM}-031`, lot: 'L-040951', cls: '치수', what: '길이 편차 기준 -0.5 ~ 0.5 mm, 측정 0.82 mm', qty: 40, made: day(-4), due: day(3), st: '회신 접수', reply: reply('반송품 10개를 다시 재어 7개에서 같은 편차를 확인했습니다.', '절곡 금형의 고정 핀이 닳아 위치가 밀렸습니다.', '고정 핀을 교체하고 5,000회마다 점검합니다.', '첫 제품과 마지막 제품의 길이를 재어 기록합니다.', '업체 재고 120개를 전수 선별했습니다.') }),
+    notice(6, 'HN-0211', { ref: `IQ-${UI.YM}-027`, lot: 'L-040933', cls: '전기 특성', what: '커넥터 3번과 4번 단자 배선이 바뀜', qty: 6, sev: 'A', made: day(-7), due: day(-2), st: '회신 대기' }),
+    notice(5, 'DR-0110', { ref: `IQ-${UI.YM}-022`, lot: 'L-040902', cls: '외관', what: '유리 모서리 이 빠짐', qty: 2, made: day(-16), due: day(-9), st: '유효성 확인', eff: 1, reply: reply('포장 상자 안에서 유리끼리 부딪힌 자국을 확인했습니다.', '칸막이 두께가 얇아 운송 중에 눌렸습니다.', '칸막이를 5 mm 완충재로 바꿨습니다.', '출하 전 모서리 네 곳을 확인합니다.', '재고 8장을 새 상자로 다시 포장했습니다.') }),
+    notice(3, 'LG-0600', { ref: `IQ-${UI.YM}-014`, lot: 'L-040871', cls: '포장과 서류', what: '공급처 성적서 누락', qty: 10, sev: 'C', made: day(-27), due: day(-13), st: '완료', eff: 3, reply: reply('출하 담당자가 바뀌면서 성적서를 넣지 않았습니다.', '출하 확인표에 성적서 항목이 없었습니다.', '확인표에 성적서 첨부를 추가했습니다.', '상자를 닫기 전 두 사람이 확인합니다.', '해당 재고 없음') })];
   let seq = 7; const bads = r => r.sect.flatMap(s => s.rows.filter(x => x.ok === -1).map(x => [s.n, x]));
   DB.fails = () => DB.insp.iqc.filter(r => r.st === '승인' && bads(r).length && !DB.notices.some(n => n.ref === r.no));
   DB.failText = r => bads(r).map(([, x]) => x.hi === undefined ? `${x.n} 부적합` : `${x.n} 기준 ${x.lo} ~ ${x.hi} ${x.u}, 측정 ${x.v} ${x.u}`).join(', ');
@@ -37,11 +37,11 @@
   DB.VSTAT = { '공급처 A': [18, 0], '공급처 B': [9, 1], '공급처 C': [11, 2], '공급처 D': [6, 0] }; // 올해 앞서 발행한 통보서 [발행, 기한 초과]
 
   /* 이미 출하한 제품과 시장 클레임 */
-  const old = DB.order('WO-3081', 'AX-300', 2, { state: '생성', done: 60, plan: 'PP-2611-14', from: -60, to: -50, cust: '고객사 D' }); Object.assign(old, { state: '완료', sns: ['SN-26-0091', 'SN-26-0092'], ship: day(-46) }); DB.wos.unshift(old);
+  const old = DB.order('WO-3081', 'AX-300', 2, { state: '생성', done: 60, plan: `PP-${LM}-14`, from: -60, to: -50, cust: '고객사 D' }); Object.assign(old, { state: '완료', sns: [`SN-${UI.YY}-0091`, `SN-${UI.YY}-0092`], ship: day(-46) }); DB.wos.unshift(old);
   DB.claims = [
-    { no: 'CL-2612-04', at: day(-2), sn: 'SN-26-0091', kind: '결함성', sym: ['구동부', '서보 모터', '위치 벗어남'], text: '연속 운전 중에 회전판이 기준 위치에서 벗어나 멈춥니다.', act: '모터 커플링을 다시 체결하고 위치를 보정했습니다.', cause: '커플링 체결 부족', part: 'SM-0400', hist: [], nc: '' },
-    { no: 'CL-2612-02', at: day(-9), sn: 'SN-26-0092', kind: '비결함성', sym: ['화면', '설정', '언어 변경 요청'], text: '화면 언어를 영어로 바꾸는 방법을 문의했습니다.', act: '원격으로 설정 방법을 안내했습니다.', cause: '사용 문의', part: '', hist: [], nc: '' },
-    { no: 'CL-2611-11', at: day(-31), sn: 'SN-26-0092', kind: '결함성', sym: ['외장', '유리 도어', '여닫힘 불량'], text: '도어가 끝까지 닫히지 않습니다.', act: '경첩을 교체했습니다.', cause: '경첩 조립 각도', part: 'DR-0110', hist: [], nc: '종결', ncno: 'QN-2611-008', done: '조립 순서 개정' }];
+    { no: `CL-${UI.YM}-04`, at: day(-2), sn: `SN-${UI.YY}-0091`, kind: '결함성', sym: ['구동부', '서보 모터', '위치 벗어남'], text: '연속 운전 중에 회전판이 기준 위치에서 벗어나 멈춥니다.', act: '모터 커플링을 다시 체결하고 위치를 보정했습니다.', cause: '커플링 체결 부족', part: 'SM-0400', hist: [], nc: '' },
+    { no: `CL-${UI.YM}-02`, at: day(-9), sn: `SN-${UI.YY}-0092`, kind: '비결함성', sym: ['화면', '설정', '언어 변경 요청'], text: '화면 언어를 영어로 바꾸는 방법을 문의했습니다.', act: '원격으로 설정 방법을 안내했습니다.', cause: '사용 문의', part: '', hist: [], nc: '' },
+    { no: `CL-${LM}-11`, at: day(-31), sn: `SN-${UI.YY}-0092`, kind: '결함성', sym: ['외장', '유리 도어', '여닫힘 불량'], text: '도어가 끝까지 닫히지 않습니다.', act: '경첩을 교체했습니다.', cause: '경첩 조립 각도', part: 'DR-0110', hist: [], nc: '종결', ncno: `QN-${LM}-008`, done: '조립 순서 개정' }];
 }
 
 /* ── 화면 ── */
@@ -121,7 +121,7 @@ const Quality = (app, O, tool) => {
     crow(v) { O.cx = DB.claims.find(c => c.no === v); }, cltrace(v) { DB.flags.add('claim'); trace(v); },
     clkind(v) { const c = O.cx; if (v === c.kind) return; if (c.nc) return say('부적합으로 등록한 클레임은 구분을 바꿀 수 없습니다.', 'warn'); app.ask(`${josa(v, '으로', '로')} 바꾸는 사유`, pickOne('clkind2', v === '결함성' ? ['같은 증상 반복', '제조 원인 확인'] : ['사용 방법 문의', '설치 환경 문제', '소모품 교체']), close()); O.ck = v; },
     clkind2(v) { const c = O.cx; app.modal = null; c.hist.unshift([`${md(day(0))} ${UI.hm()}`, c.kind, O.ck, v]); c.kind = O.ck; DB.note('사무실', `${c.no} ${c.kind}, ${v}`); say('구분과 사유를 저장했습니다.'); },
-    clnc() { const c = O.cx; c.nc = '조치 중'; c.ncno = `QN-2612-${UI.pad(10 + DB.claims.indexOf(c), 3)}`; DB.note('사무실', `${c.no} 부적합 등록 ${c.ncno}`); say(`${josa(c.ncno, '으로', '로')} 등록했습니다. 조치가 끝나면 종결하세요.`); },
+    clnc() { const c = O.cx; c.nc = '조치 중'; c.ncno = `QN-${UI.YM}-${UI.pad(10 + DB.claims.indexOf(c), 3)}`; DB.note('사무실', `${c.no} 부적합 등록 ${c.ncno}`); say(`${josa(c.ncno, '으로', '로')} 등록했습니다. 조치가 끝나면 종결하세요.`); },
     clend() { app.ask('조치 내용', pickOne('clend2', ['체결 순서 개정', '공정검사 항목 추가', '작업자 재교육']), close()); }, clend2(v) { const c = O.cx; app.modal = null; c.nc = '종결'; c.done = v; DB.note('사무실', `${c.ncno} 종결, ${v}`); say('조치 내용을 남기고 부적합을 종결했습니다.'); }
   };
   return { VIEW: { qc, bad, ncr, claim }, ACT, late: () => DB.notices.filter(late), tally };

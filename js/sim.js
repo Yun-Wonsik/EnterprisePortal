@@ -133,7 +133,7 @@ const Shop = (() => {
   ];
   const at = i => 3 + i * 5.4;
   const s = { t: 0, units: [], seq: 117, done: 0, rework: 0, failNext: false, message: '' };
-  const serial = n => `SN-26-${String(n).padStart(4, '0')}`;
+  const serial = n => `SN-${String(new Date().getFullYear()).slice(2)}-${String(n).padStart(4, '0')}`;
 
   function add(cell, p) { s.seq++; s.units.push({ no: serial(s.seq), cell, x: cell < 0 ? -3 : at(cell), p, again: 0 }); }
   for (let i = 6; i >= 0; i--) if (i !== 4) add(i, (i * .37) % 1); // 한 칸을 비워 두어 흐름이 보이게 한다
@@ -192,7 +192,7 @@ const Build = (() => {
     if (s.failNext && from < .7 && s.u >= .7) { s.u = .7; s.failNext = false; s.hold = 7; s.rework++; } // 불합격이면 전체 박자가 멈춘다
     if (s.u >= 1) { s.u -= 1; s.base++; s.done++; s.again = false; }
   }
-  const no = i => `SN-26-${String(s.base - i).padStart(4, '0')}`;
+  const no = i => `SN-${String(new Date().getFullYear()).slice(2)}-${String(s.base - i).padStart(4, '0')}`;
   function records(i) {
     const list = STAGES[i].ev.filter(e => e[0] <= s.u).map(e => [e[1], e[2], '']);
     if (i === TEST && s.hold) list[3] = ['위치 정밀도 (기준 0.050)', '0.083 mm', 'bad'], list.push(['재작업', '진행 중', 'bad']);
